@@ -10,6 +10,11 @@ on:
     - cron: '45 23 * * *'   # 8:45 JST
     - cron: '0 0 * * *'     # 9:00 JST
   workflow_dispatch:  # 手動実行も可能
+  # sui ストーリーズ画像（Meta API 投稿用の公開URL）を置いたときだけ即デプロイする
+  push:
+    branches: [main]
+    paths:
+      - 'stories/**'
 
 # GitHub Pages へデプロイするための権限
 # contents: write は cache-buster コミット push のため
@@ -69,6 +74,15 @@ jobs:
             mkdir -p public/demo-july
             cp output/demo-july/*.html public/demo-july/ 2>/dev/null || true
             cp output/demo-july/*.png public/demo-july/ 2>/dev/null || true
+          fi
+
+      # Meta API でストーリーズを投稿するための画像置き場（公開URL: <pages>/stories/<file>.jpg）
+      # 個人情報を含む画像は置かない。投稿後は stories/cleanup.sh で古い画像を消す
+      - name: Add story images
+        run: |
+          if ls stories/*.jpg >/dev/null 2>&1; then
+            mkdir -p public/stories
+            cp stories/*.jpg public/stories/
           fi
 
       - name: Upload Pages artifact
