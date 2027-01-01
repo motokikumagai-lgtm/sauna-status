@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import calendar
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -30,6 +30,11 @@ SLOTS = [
 
 WEEKDAY_JA = ["月", "火", "水", "木", "金", "土", "日"]
 HEADER_DAYS = ["日", "月", "火", "水", "木", "金", "土"]  # 日曜始まり
+
+
+def _snapshot_label(today: date) -> str:
+    """「1月1日 18時時点」。時は実際に作った時刻（朝8時以外の更新でも正しく出す）。"""
+    return f"{today.month}月{today.day}日 {datetime.now().hour}時時点"
 
 
 def month_weeks(year: int, month: int) -> list[list[Optional[date]]]:
@@ -77,7 +82,7 @@ def _private_cell(d: date, slot: int, schedule: Schedule, agg: Aggregated, today
 def render_share_calendar(year: int, month: int, schedule: Schedule, agg: Aggregated, today: date) -> str:
     """シェアプラン用カレンダーのHTMLを返す。"""
     weeks = month_weeks(year, month)
-    snapshot = f"{today.strftime('%-m月%-d日 8時')}時点"
+    snapshot = _snapshot_label(today)
 
     rows_html = []
     for week in weeks:
@@ -147,7 +152,7 @@ def render_share_calendar(year: int, month: int, schedule: Schedule, agg: Aggreg
 
 def render_private_calendar(year: int, month: int, schedule: Schedule, agg: Aggregated, today: date) -> str:
     weeks = month_weeks(year, month)
-    snapshot = f"{today.strftime('%-m月%-d日 8時')}時点"
+    snapshot = _snapshot_label(today)
 
     rows_html = []
     for week in weeks:
